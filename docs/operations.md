@@ -37,7 +37,7 @@ To disable the timer, run `systemctl --user disable --now seven-media-watchdog.t
 */5 * * * * /opt/media-stack/setup.sh watchdog
 ```
 
-The watchdog checks Docker health and the namespace target. Two consecutive failures trigger recreation of the downloader and VPN pair. It removes the project downloader container, recreates Gluetun from the local pin, waits for health and recreates the downloader. It never removes application volumes. A failed recovery leaves a marker to prevent a restart loop. Inspect the host first, fix the underlying problem, run start if needed, then resume. Pause before manually stopping a container.
+The watchdog checks Docker health, the downloader’s attachment to Gluetun and the IPv4 route inside Gluetun. It uses a local route lookup for 192.0.2.1 and expects the pinned image’s tun0 interface. This sends no packets. A missing route or a failed lookup counts as a failed sample. A matching route alone cannot verify internet access or the VPN exit address. Two consecutive failures trigger recreation of the downloader and VPN pair. It removes the project downloader container, recreates Gluetun from the local pin, waits for health and recreates the downloader. It never removes application volumes. A failed recovery leaves a marker to prevent a restart loop. Inspect the host first, fix the underlying problem, run start if needed, then resume. Pause before manually stopping a container.
 
 ## Troubleshooting
 

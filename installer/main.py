@@ -18,7 +18,7 @@ def require_stack(h):
     need(h.owned(), "No matching installation record")
     for name in CORE:
         need(h.inspect(name).get("status") == "running", name + " is not running")
-    need(h.pair_ok(), "VPN health, downloader health or network attachment failed")
+    need(h.pair_ok(), "Check VPN routing, container health and downloader attachment.")
 
 
 def watchdog(h):
@@ -29,7 +29,7 @@ def watchdog(h):
     if h.pair_ok():
         if counter.exists() and counter.read_text() != "0":
             write_private(counter, "0")
-        print("VPN and downloader healthy, attachment verified.")
+        print("Pair health, attachment and IPv4 tunnel route verified.")
         return
     failures = int(counter.read_text()) + 1 if counter.exists() else 1
     write_private(counter, str(failures))
@@ -49,7 +49,7 @@ def watchdog(h):
     h.wait("gluetun")
     h.compose("up", "-d", "--no-deps", "--pull", "never", "qbittorrent")
     h.wait("qbittorrent")
-    need(h.pair_ok(), "Recovery did not restore the correct namespace")
+    need(h.pair_ok(), "Recovery failed the health, attachment or VPN route check")
     write_private(counter, "0")
     (h.control / "recovery-failed").unlink()
     print("VPN and downloader recovered.")

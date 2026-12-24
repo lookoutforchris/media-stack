@@ -416,13 +416,25 @@ class Host:
     def pair_ok(self):
         vpn = self.inspect("gluetun")
         q = self.inspect("qbittorrent")
-        return (
-            all(
+        if (
+            not all(
                 s.get("status") == "running" and s.get("health") == "healthy"
                 for s in (vpn, q)
             )
-            and q["network"] == "container:" + vpn["id"]
-        )
+            or q["network"] != "container:" + vpn["id"]
+        ):
+            return False
+
+        # Docker health can lag tunnel failure. Query the kernel for a route
+        # to a documentation address without sending a packet or using DNS.
+        try:
+            route = self.run(
+                ["docker", "exec", vpn["id"], "ip", "-4", "route", "get", "192.0.2.1"],
+                timeout=8,
+            )
+        except (Stop, subprocess.TimeoutExpired):
+            return False
+        return bool(re.search(r"(?:^|\s)dev\s+tun0(?:\s|$)", route))
 
     def start(self):
         if not (self.control / "images-ready").exists():
@@ -446,6 +458,9 @@ class Host:
             "up", "-d", "--no-recreate", "qbittorrent", visible=True, timeout=1800
         )
         self.wait("qbittorrent")
-        need(self.pair_ok(), "Downloader namespace mismatch. Stop and inspect.")
+        need(
+            self.pair_ok(),
+            "Check VPN routing, container health and downloader attachment.",
+        )
         if (self.control / "scoring").exists():
             self.compose("up", "-d", "--no-recreate", "recyclarr", visible=True)

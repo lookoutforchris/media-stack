@@ -1,6 +1,7 @@
 """Offline regression suite. No Docker daemon, credentials or network."""
 
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -159,11 +160,36 @@ class Checks(unittest.TestCase):
         h.inspect = lambda name: (
             a if name == "gluetun" else dict(a, network="container:old")
         )
+        h.run = Mock(return_value="192.0.2.1 dev tun0 src 192.0.2.2")
         self.assertFalse(h.pair_ok())
+        h.run.assert_not_called()
         h.inspect = lambda name: (
             a if name == "gluetun" else dict(a, network="container:new")
         )
         self.assertTrue(h.pair_ok())
+        h.run.assert_called_once_with(
+            ["docker", "exec", "new", "ip", "-4", "route", "get", "192.0.2.1"],
+            timeout=8,
+        )
+
+    def test_health_flags_can_outlast_tunnel(self):
+        h = host.Host(host.defaults())
+        h.inspect = Mock(
+            return_value={
+                "status": "running",
+                "health": "healthy",
+                "id": "vpn",
+                "network": "container:vpn",
+            }
+        )
+        for route in ("192.0.2.1 via 192.0.2.2 dev eth0", "dev tun01", ""):
+            with self.subTest(route=route):
+                h.run = Mock(return_value=route)
+                self.assertFalse(h.pair_ok())
+        for error in (host.Stop("no route"), subprocess.TimeoutExpired("ip", 8)):
+            with self.subTest(error=error):
+                h.run = Mock(side_effect=error)
+                self.assertFalse(h.pair_ok())
 
     def test_prepare_does_not_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
