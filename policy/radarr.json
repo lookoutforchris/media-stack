@@ -1,0 +1,173 @@
+{
+  "profiles": {
+    "Plex - HD": {
+      "allowed": [
+        "Bluray-720p",
+        "WEB 1080p",
+        "Bluray-1080p"
+      ],
+      "cutoff": "Bluray-1080p",
+      "scores": {
+        "AV1": -10000,
+        "LQ": -10000,
+        "LQ (Release Title)": -10000,
+        "Bad Dual Groups": -10000,
+        "BR-DISK": -10000,
+        "x265 (HD)": 250,
+        "x265": 0,
+        "WEB Tier 01": 150,
+        "WEB Tier 02": 125,
+        "WEB Tier 03": 100,
+        "HDR": 0,
+        "DV Boost": 0,
+        "HDR10+ Boost": 0,
+        "DV (w/o HDR fallback)": 0,
+        "TrueHD ATMOS": -500,
+        "TrueHD": -400,
+        "DTS-HD MA": -300,
+        "PCM": -250,
+        "FLAC": -250,
+        "Remux Tier 01": -700,
+        "Remux Tier 02": -650,
+        "Remux Tier 03": -600
+      }
+    },
+    "Plex - 4K": {
+      "allowed": [
+        "WEB 2160p",
+        "Bluray-2160p"
+      ],
+      "cutoff": "Bluray-2160p",
+      "scores": {
+        "AV1": -10000,
+        "LQ": -10000,
+        "LQ (Release Title)": -10000,
+        "Bad Dual Groups": -10000,
+        "BR-DISK": -10000,
+        "x265 (HD)": 0,
+        "x265": 50,
+        "WEB Tier 01": 125,
+        "WEB Tier 02": 100,
+        "WEB Tier 03": 75,
+        "HDR": 500,
+        "DV Boost": 200,
+        "HDR10+ Boost": 50,
+        "DV (w/o HDR fallback)": -10000,
+        "TrueHD ATMOS": 150,
+        "TrueHD": 100,
+        "DTS-HD MA": 90,
+        "PCM": 50,
+        "FLAC": 50,
+        "Remux Tier 01": 100,
+        "Remux Tier 02": 75,
+        "Remux Tier 03": 50
+      }
+    }
+  },
+  "trash_ids": {
+    "AV1": "cae4ca30163749b891686f95532519bd",
+    "LQ": "90a6f9a284dff5103f6346090e6280c8",
+    "LQ (Release Title)": "e204b80c87be9497a8a6eaff48f72905",
+    "Bad Dual Groups": "b6832f586342ef70d9c128d40c07b872",
+    "BR-DISK": "ed38b889b31be83fda192888e2286d83",
+    "x265 (HD)": "dc98083864ea246d05a42df0d05f81cc",
+    "x265": "9170d55c319f4fe40da8711ba9d8050d",
+    "WEB Tier 01": "c20f169ef63c5f40c2def54abaf4438e",
+    "WEB Tier 02": "403816d65392c79236dcb6dd591aeda4",
+    "WEB Tier 03": "af94e0fe497124d1f9ce732069ec8c3b",
+    "HDR": "493b6d1dbec3c3364c59d7607f7e3405",
+    "DV Boost": "b337d6812e06c200ec9a2d3cfa9d20a7",
+    "HDR10+ Boost": "caa37d0df9c348912df1fb1d88f9273a",
+    "DV (w/o HDR fallback)": "923b6abef9b17f937fab56cfcf89e1f1",
+    "TrueHD ATMOS": "496f355514737f7d83bf7aa4d24f8169",
+    "TrueHD": "3cafb66171b47f226146a0770576870f",
+    "DTS-HD MA": "dcf3ec6938fa32445f590a4da84256cd",
+    "PCM": "e7c2fcae07cbada050a0af3357491d7b",
+    "FLAC": "a570d4a0e56a2874b64e5bfa55202a1b",
+    "Remux Tier 01": "3a3ff47579026e76d6504ebea39390de",
+    "Remux Tier 02": "9f98181fe5a3fbeb0cc29340da2a468a",
+    "Remux Tier 03": "8baaf0b3142bf4d94c42a724f034e27a"
+  },
+  "sizes": {
+    "SDTV": [
+      5.0,
+      10.0,
+      20.0
+    ],
+    "DVD": [
+      8.0,
+      15.0,
+      25.0
+    ],
+    "WEB 480p": [
+      5.0,
+      10.0,
+      20.0
+    ],
+    "Bluray 480p/576p": [
+      6.0,
+      12.0,
+      22.0
+    ],
+    "HDTV-720p": [
+      10.0,
+      20.0,
+      40.0
+    ],
+    "WEB 720p": [
+      10.0,
+      25.0,
+      45.0
+    ],
+    "Bluray-720p": [
+      10.0,
+      30.0,
+      55.0
+    ],
+    "HDTV-1080p": [
+      10.0,
+      40.0,
+      65.0
+    ],
+    "WEB 1080p": [
+      12.0,
+      45.0,
+      75.0
+    ],
+    "Bluray-1080p": [
+      12.0,
+      55.0,
+      85.0
+    ],
+    "Remux-1080p": [
+      20.0,
+      60.0,
+      120.0
+    ],
+    "HDTV-2160p": [
+      20.0,
+      60.0,
+      120.0
+    ],
+    "WEB 2160p": [
+      20.0,
+      70.0,
+      140.0
+    ],
+    "Bluray-2160p": [
+      20.0,
+      100.0,
+      180.0
+    ],
+    "Remux-2160p": [
+      30.0,
+      150.0,
+      300.0
+    ],
+    "BR-DISK": [
+      50.0,
+      200.0,
+      400.0
+    ]
+  }
+}

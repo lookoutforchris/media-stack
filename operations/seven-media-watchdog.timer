@@ -1,0 +1,10 @@
+[Unit]
+Description=Periodic media recovery check
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=@MIN@min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

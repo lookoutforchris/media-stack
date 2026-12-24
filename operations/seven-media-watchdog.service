@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the media VPN and downloader
+
+[Service]
+Type=oneshot
+WorkingDirectory=@ROOT@
+ExecStart=@ROOT@/setup.sh watchdog
+TimeoutStartSec=12min
+UMask=0077

@@ -1,0 +1,117 @@
+# The installer supplies pinned images and validated host paths.
+x-user: &identity
+  PUID: "${PUID:?}"
+  PGID: "${PGID:?}"
+  TZ: "${TZ:?}"
+
+x-linuxserver: &linuxserver
+  restart: unless-stopped
+  environment: *identity
+  networks: [management]
+
+x-media: &media
+  type: bind
+  source: "${MEDIA_ROOT:?}"
+  target: /media
+  bind:
+    create_host_path: false
+
+services:
+  prowlarr:
+    <<: *linuxserver
+    image: "${PROWLARR_IMAGE:?}"
+    volumes:
+      - "${STATE_ROOT:?}/prowlarr:/config"
+    ports: ["127.0.0.1:9696:9696"]
+
+  radarr:
+    <<: *linuxserver
+    image: "${RADARR_IMAGE:?}"
+    volumes:
+      - "${STATE_ROOT:?}/radarr:/config"
+      - *media
+    ports: ["127.0.0.1:7878:7878"]
+
+  sonarr:
+    <<: *linuxserver
+    image: "${SONARR_IMAGE:?}"
+    volumes:
+      - "${STATE_ROOT:?}/sonarr:/config"
+      - *media
+    ports: ["127.0.0.1:8989:8989"]
+
+  recyclarr:
+    image: "${RECYCLARR_IMAGE:?}"
+    restart: unless-stopped
+    user: "${PUID:?}:${PGID:?}"
+    environment:
+      TZ: "${TZ:?}"
+    networks: [management]
+    profiles: [configured]
+    volumes:
+      - "${STATE_ROOT:?}/recyclarr:/config"
+
+  gluetun:
+    image: "${GLUETUN_IMAGE:?}"
+    restart: unless-stopped
+    networks: [management]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    cap_add: [NET_ADMIN]
+    environment:
+      TZ: "${TZ:?}"
+      VPN_SERVICE_PROVIDER: custom
+      VPN_TYPE: wireguard
+      FIREWALL_INPUT_PORTS: "${QBT_WEB_PORT:?}"
+      IPV6: "off"
+    volumes:
+      - type: bind
+        source: "${VPN_CONFIG_FILE:?}"
+        target: /gluetun/wireguard/wg0.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:${QBT_WEB_PORT:?}:${QBT_WEB_PORT:?}"
+    healthcheck:
+      test: ["CMD", "/gluetun-entrypoint", "healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 2m
+
+  qbittorrent:
+    image: "${QBITTORRENT_IMAGE:?}"
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      <<: *identity
+      WEBUI_PORT: "${QBT_WEB_PORT:?}"
+      TORRENTING_PORT: "${PEER_PORT:?}"
+    volumes:
+      - "${STATE_ROOT:?}/qbittorrent:/config"
+      - *media
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${QBT_WEB_PORT:?}/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 2m
+
+  plex:
+    image: "${PLEX_IMAGE:?}"
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      <<: *identity
+      VERSION: docker
+    volumes:
+      - "${STATE_ROOT:?}/plex:/config"
+      - "${STATE_ROOT:?}/transcode:/transcode"
+      - <<: *media
+        read_only: true
+
+networks:
+  management: {driver: bridge}

@@ -1,0 +1,95 @@
+{
+  "radarr": {
+    "port": 7878,
+    "root": "/media/Movies",
+    "categories": [
+      2000,
+      2010,
+      2020,
+      2030,
+      2040,
+      2045,
+      2050,
+      2060,
+      2070,
+      2080,
+      2090
+    ],
+    "naming": {
+      "renameMovies": true,
+      "replaceIllegalCharacters": true,
+      "standardMovieFormat": "{Movie Title} ({Release Year})",
+      "movieFolderFormat": "{Movie Title} ({Release Year})",
+      "colonReplacementFormat": "smart"
+    },
+    "events": [
+      "onDownload",
+      "onUpgrade",
+      "onRename",
+      "onMovieDelete",
+      "onMovieFileDelete",
+      "onMovieFileDeleteForUpgrade"
+    ]
+  },
+  "sonarr": {
+    "port": 8989,
+    "root": "/media/TV",
+    "categories": [
+      5000,
+      5010,
+      5020,
+      5030,
+      5040,
+      5045,
+      5050,
+      5090
+    ],
+    "anime": [
+      5070
+    ],
+    "naming": {
+      "renameEpisodes": true,
+      "replaceIllegalCharacters": true,
+      "seriesFolderFormat": "{Series Title}",
+      "seasonFolderFormat": "Season {season}",
+      "specialsFolderFormat": "Specials",
+      "multiEpisodeStyle": 5,
+      "colonReplacementFormat": 4,
+      "standardEpisodeFormat": "{Series Title} - s{season:00}e{episode:00} - {Episode Title}",
+      "animeEpisodeFormat": "{Series Title} - s{season:00}e{episode:00} - {Episode Title}",
+      "dailyEpisodeFormat": "{Series Title} - {Air-Date} - {Episode Title}"
+    },
+    "events": [
+      "onDownload",
+      "onUpgrade",
+      "onRename",
+      "onImportComplete",
+      "onSeriesAdd",
+      "onSeriesDelete",
+      "onEpisodeFileDelete",
+      "onEpisodeFileDeleteForUpgrade"
+    ]
+  },
+  "prowlarr": {
+    "port": 9696
+  },
+  "qbittorrent": {
+    "save_path": "/media/Downloads",
+    "temp_path_enabled": true,
+    "temp_path": "/media/Downloads/Incomplete",
+    "current_network_interface": "tun0",
+    "auto_tmm_enabled": true,
+    "queueing_enabled": true,
+    "max_active_downloads": 5,
+    "max_active_uploads": 5,
+    "max_active_torrents": 10,
+    "dont_count_slow_torrents": true,
+    "max_uploads": 8,
+    "max_uploads_per_torrent": 4,
+    "upnp": false,
+    "web_ui_upnp": false,
+    "lsd": false,
+    "pex": true,
+    "bypass_local_auth": false
+  }
+}
