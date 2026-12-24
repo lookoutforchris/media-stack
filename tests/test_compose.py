@@ -15,10 +15,14 @@ import host
     os.getenv("TEST_COMPOSE"), "Set TEST_COMPOSE=docker or a standalone Compose binary"
 )
 class Compose(unittest.TestCase):
-    def render(self, gpu):
+    def command(self):
         cmd = [os.environ["TEST_COMPOSE"]]
         if cmd[0] == "docker":
             cmd.append("compose")
+        return cmd + ["-p", "seven-media"]
+
+    def render(self, gpu):
+        cmd = self.command()
         values = dict(
             host.defaults(),
             PUID="1000",
@@ -30,7 +34,7 @@ class Compose(unittest.TestCase):
         values.update(
             {k.upper() + "_IMAGE": v for k, v in host.policy("images").items()}
         )
-        cmd += ["-p", "seven-media", "-f", "compose.yaml"]
+        cmd += ["-f", "compose.yaml"]
         if gpu:
             cmd += ["-f", "compose.gpu.yaml"]
         cmd += ["--profile", "configured", "config", "--format", "json"]
@@ -38,8 +42,28 @@ class Compose(unittest.TestCase):
             subprocess.check_output(cmd, env={**os.environ, **values}, cwd=host.ROOT)
         )["services"]
 
+    def expected_bind(self):
+        # Compose 2.40 elides false in JSON, while 5.8 elides true. Compare
+        # against both controls so an empty bind object cannot pass blindly.
+        probe = b"""
+services:
+  probe:
+    image: probe
+    volumes:
+      - {type: bind, source: /test/a, target: /off, bind: {create_host_path: false}}
+      - {type: bind, source: /test/b, target: /on, bind: {create_host_path: true}}
+"""
+        cmd = self.command() + ["-f", "-", "config", "--format", "json"]
+        result = subprocess.check_output(cmd, input=probe, cwd=host.ROOT)
+        volumes = json.loads(result)["services"]["probe"]["volumes"]
+        binds = {v["target"]: v["bind"] for v in volumes}
+        self.assertNotEqual(binds["/off"], binds["/on"])
+        return binds["/off"]
+
     def test_base(self):
         s = self.render(False)
+        expected = self.expected_bind()
+        media_services = set()
         self.assertEqual(len(s), 7)
         self.assertEqual(s["qbittorrent"]["network_mode"], "service:gluetun")
         self.assertEqual(
@@ -57,8 +81,18 @@ class Compose(unittest.TestCase):
                 self.assertNotIn("docker.sock", v["source"])
                 if v["target"] == "/media":
                     self.assertEqual(v["source"], "/srv/media")
-                    self.assertFalse(v["bind"]["create_host_path"])
+                    self.assertEqual(v["bind"], expected, name)
+                    media_services.add(name)
                     self.assertEqual(v.get("read_only", False), name == "plex")
+
+        self.assertEqual(media_services, {"radarr", "sonarr", "qbittorrent", "plex"})
+        vpn = next(
+            v
+            for v in s["gluetun"]["volumes"]
+            if v["target"] == "/gluetun/wireguard/wg0.conf"
+        )
+        self.assertEqual(vpn["bind"], expected)
+        self.assertTrue(vpn["read_only"])
 
     def test_gpu(self):
         p = self.render(True)["plex"]
