@@ -72,6 +72,47 @@ class Resume(unittest.TestCase):
             with self.assertRaises(host.Stop):
                 host.verify_vpn(f)
 
+    def test_initial_unlimited_radarr_size(self):
+        api = Mock()
+        row = {"id": 9, "quality": {"name": "Bluray-1080p"}, "minSize": 0}
+        expected = {"minSize": 12, "preferredSize": 55, "maxSize": 85}
+        api.call.side_effect = [
+            [{"path": "/media/Movies"}],
+            apps.SPEC["radarr"]["naming"],
+            {
+                "copyUsingHardlinks": True,
+                "importExtraFiles": True,
+                "extraFileExtensions": ".srt, .nfo",
+                "createEmptyMovieFolders": True,
+            },
+            {"enableCompletedDownloadHandling": True},
+            [row],
+            None,
+        ]
+        with (
+            patch.object(apps, "size_map", return_value={"Bluray-1080p": expected}),
+            patch.object(apps, "profiles"),
+        ):
+            apps.manager("radarr", api, True)
+        api.call.assert_called_with("qualitydefinition/9", {**row, **expected}, "PUT")
+
+    def test_empty_login_needs_authenticated_preferences(self):
+        h = Mock(c=host.defaults())
+        q = Mock()
+        with patch.object(apps, "API", return_value=q):
+            q.call.side_effect = [b"", host.Stop("HTTP 403")]
+            with self.assertRaisesRegex(host.Stop, "403"):
+                apps.downloader(h, "admin", "dummy", False)
+            q.call.side_effect = [
+                b"",
+                apps.preferences(h.c),
+                {k: {} for k in host.MANAGERS},
+            ]
+            apps.downloader(h, "admin", "dummy", False)
+            q.call.side_effect = [b"Fails."]
+            with self.assertRaisesRegex(host.Stop, "login failed"):
+                apps.downloader(h, "admin", "dummy", False)
+
     def test_cleanup_requires_confirmation(self):
         h = Mock(c=dict(host.defaults(), CLEANUP_MODE="five-minute"))
         q = Mock()

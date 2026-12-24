@@ -222,6 +222,9 @@ def manager(app, api, apply):
     sizes = api.call("qualitydefinition")
     for name, limits in size_map(policy(app)).items():
         row = one([x for x in sizes if x["quality"]["name"] == name], name)
+        # Unlimited Radarr rows omit both nullable size fields.
+        for key in ("preferredSize", "maxSize"):
+            row.setdefault(key, None)
         update(api, "qualitydefinition", row, limits, apply)
     profiles(app, api, apply)
 
@@ -286,11 +289,13 @@ def downloader(h, user, password, apply):
     q = API(h.c["QBT_WEB_PORT"], "/api/v2")
     need(
         q.call("auth/login", dict(username=user, password=password), form=True)
-        == b"Ok.",
+        in (b"Ok.", b""),
         "Downloader login failed. Verify credentials before retrying.",
     )
     target = preferences(h.c)
+    # An empty 5.3 login response is provisional until this protected read.
     live = q.call("app/preferences")
+    need(isinstance(live, dict), "Downloader session not authenticated")
     need(target.keys() <= live.keys(), "Unsupported downloader preference schema")
     if apply and any(live[k] != v for k, v in target.items()):
         need(

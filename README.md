@@ -2,7 +2,7 @@
 
 A guided setup for a fresh Linux media server. One Docker Compose project runs Plex, two library managers, an indexer manager, a profile synchronizer and a VPN-connected downloader.
 
-**Development preview.** The installer and recovery logic have offline tests. A full clean Linux deployment, real VPN failure test and library import rehearsal are still required. Use a disposable host with empty storage and your own accounts. Never point this build at an existing installation.
+**Development preview.** On Ubuntu 24.04 x86-64, a lab deployment reached seven running services and verified the configured connections. A controlled tunnel interruption blocked the tested downloader requests. A fresh run of the final archive, library imports, Plex playback and reboot recovery still need verification. Use a disposable host with empty storage and your own accounts. Never point this build at an existing installation.
 
 ## What runs where
 
@@ -58,7 +58,7 @@ chmod +x setup.sh
 2. Leave cleanup on **retain** for initial testing. The optional five-minute policy can remove unimported content even while a manager is offline. It requires confirmation again before applying the setting.
 3. Review the plan before typing `START`. The installer creates local state, tests hardlinks using temporary samples, pulls pinned images and starts the services. Recyclarr waits until the profiles exist.
 4. Complete the account steps below. At the terminal prompt, press Enter to continue or type `later` to pause. Resume with `./setup.sh configure`.
-5. Confirm `CONFIGURE` only on a fresh installation. Inspect the Recyclarr preview. Type `SYNC` only when the proposed changes are expected. Enter your permanent qBittorrent credentials when prompted. Keep the terminal session private.
+5. Confirm `CONFIGURE` only on a fresh installation. Run interactively in a terminal so Recyclarr displays the preview tables. If the preview shows only log messages, stop before confirming and rerun `./setup.sh configure` in an interactive terminal. Inspect the Recyclarr preview. Type `SYNC` only when the proposed changes are expected. Enter your permanent qBittorrent credentials when prompted. Keep the terminal session private.
 6. Add your own indexers in Prowlarr after reviewing its sync targets. Select the intended profile when adding a movie or series. Complete Plex onboarding, then follow [acceptance checks](docs/acceptance.md) before enabling automatic recovery.
 
 ### Local account setup

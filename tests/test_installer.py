@@ -154,6 +154,16 @@ class Checks(unittest.TestCase):
         for image in pins.values():
             self.assertRegex(image, "@sha256:[0-9a-f]{64}$")
 
+    def test_optional_docker_health(self):
+        h = host.Host(host.defaults())
+        h.compose = Mock(return_value="id")
+        for health in ("", "healthy"):
+            h.run = Mock(return_value=f"id|running|{health}|host|{host.ROOT}")
+            self.assertEqual(h.inspect("plex")["health"], health)
+            template = h.run.call_args.args[0][3]
+            self.assertIn('with index .State "Health"', template)
+            self.assertNotIn(".State.Health", template)
+
     def test_namespace(self):
         h = host.Host(host.defaults())
         a = dict(status="running", health="healthy", id="new")

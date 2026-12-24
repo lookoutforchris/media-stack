@@ -255,7 +255,7 @@ class Host:
                 "docker",
                 "inspect",
                 "--format",
-                '{{.Id}}|{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{end}}|{{.HostConfig.NetworkMode}}|{{index .Config.Labels "com.docker.compose.project.working_dir"}}',
+                '{{.Id}}|{{.State.Status}}|{{with index .State "Health"}}{{.Status}}{{end}}|{{.HostConfig.NetworkMode}}|{{index .Config.Labels "com.docker.compose.project.working_dir"}}',
                 cid,
             ]
         )

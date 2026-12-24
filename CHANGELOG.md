@@ -6,5 +6,7 @@
 - Four quality profiles, per-manager scoring and local integration setup.
 - Optional hardware acceleration and scheduled downloader recovery.
 - Synthetic regression tests and isolated deployment checklist.
+- Correct handling of containers without Docker health checks, unset Radarr size limits and empty qBittorrent login responses.
+- The watchdog checks that the downloader shares the VPN namespace and IPv4 traffic is routed through the tunnel.
 
-Linux deployment validation and licensing review are pending.
+End-to-end library, playback, reboot, licensing and release checks are pending.
