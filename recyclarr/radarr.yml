@@ -1,0 +1,160 @@
+radarr:
+  radarr:
+    base_url: http://radarr:7878
+    api_key: !secret radarr_api_key
+    delete_old_custom_formats: false
+    custom_formats:
+      # AV1
+      - trash_ids: ["cae4ca30163749b891686f95532519bd"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -10000
+          - name: "Plex - 4K"
+            score: -10000
+      # LQ
+      - trash_ids: ["90a6f9a284dff5103f6346090e6280c8"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -10000
+          - name: "Plex - 4K"
+            score: -10000
+      # LQ (Release Title)
+      - trash_ids: ["e204b80c87be9497a8a6eaff48f72905"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -10000
+          - name: "Plex - 4K"
+            score: -10000
+      # Bad Dual Groups
+      - trash_ids: ["b6832f586342ef70d9c128d40c07b872"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -10000
+          - name: "Plex - 4K"
+            score: -10000
+      # BR-DISK
+      - trash_ids: ["ed38b889b31be83fda192888e2286d83"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -10000
+          - name: "Plex - 4K"
+            score: -10000
+      # x265 (HD)
+      - trash_ids: ["dc98083864ea246d05a42df0d05f81cc"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 250
+          - name: "Plex - 4K"
+            score: 0
+      # x265
+      - trash_ids: ["9170d55c319f4fe40da8711ba9d8050d"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 0
+          - name: "Plex - 4K"
+            score: 50
+      # WEB Tier 01
+      - trash_ids: ["c20f169ef63c5f40c2def54abaf4438e"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 150
+          - name: "Plex - 4K"
+            score: 125
+      # WEB Tier 02
+      - trash_ids: ["403816d65392c79236dcb6dd591aeda4"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 125
+          - name: "Plex - 4K"
+            score: 100
+      # WEB Tier 03
+      - trash_ids: ["af94e0fe497124d1f9ce732069ec8c3b"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 100
+          - name: "Plex - 4K"
+            score: 75
+      # HDR
+      - trash_ids: ["493b6d1dbec3c3364c59d7607f7e3405"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 0
+          - name: "Plex - 4K"
+            score: 500
+      # DV Boost
+      - trash_ids: ["b337d6812e06c200ec9a2d3cfa9d20a7"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 0
+          - name: "Plex - 4K"
+            score: 200
+      # HDR10+ Boost
+      - trash_ids: ["caa37d0df9c348912df1fb1d88f9273a"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 0
+          - name: "Plex - 4K"
+            score: 50
+      # DV (w/o HDR fallback)
+      - trash_ids: ["923b6abef9b17f937fab56cfcf89e1f1"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 0
+          - name: "Plex - 4K"
+            score: -10000
+      # TrueHD ATMOS
+      - trash_ids: ["496f355514737f7d83bf7aa4d24f8169"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -500
+          - name: "Plex - 4K"
+            score: 150
+      # TrueHD
+      - trash_ids: ["3cafb66171b47f226146a0770576870f"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -400
+          - name: "Plex - 4K"
+            score: 100
+      # DTS-HD MA
+      - trash_ids: ["dcf3ec6938fa32445f590a4da84256cd"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -300
+          - name: "Plex - 4K"
+            score: 90
+      # PCM
+      - trash_ids: ["e7c2fcae07cbada050a0af3357491d7b"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -250
+          - name: "Plex - 4K"
+            score: 50
+      # FLAC
+      - trash_ids: ["a570d4a0e56a2874b64e5bfa55202a1b"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -250
+          - name: "Plex - 4K"
+            score: 50
+      # Remux Tier 01
+      - trash_ids: ["3a3ff47579026e76d6504ebea39390de"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -700
+          - name: "Plex - 4K"
+            score: 100
+      # Remux Tier 02
+      - trash_ids: ["9f98181fe5a3fbeb0cc29340da2a468a"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -650
+          - name: "Plex - 4K"
+            score: 75
+      # Remux Tier 03
+      - trash_ids: ["8baaf0b3142bf4d94c42a724f034e27a"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: -600
+          - name: "Plex - 4K"
+            score: 50

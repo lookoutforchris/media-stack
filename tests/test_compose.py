@@ -2,8 +2,10 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -30,9 +32,6 @@ class Compose(unittest.TestCase):
             TZ="Etc/UTC",
             VPN_CONFIG_FILE="/test/vpn/wg0.conf",
             RENDER_GID="109",
-        )
-        values.update(
-            {k.upper() + "_IMAGE": v for k, v in host.policy("images").items()}
         )
         cmd += ["-f", "compose.yaml"]
         if gpu:
@@ -93,6 +92,57 @@ services:
         )
         self.assertEqual(vpn["bind"], expected)
         self.assertTrue(vpn["read_only"])
+
+    def test_manual_env_only(self):
+        # Rehearse an extracted download with just the supplied example and
+        # user inputs. Never read a developer's real .env or Docker settings.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copyfile(host.ROOT / "compose.yaml", root / "compose.yaml")
+            example = (host.ROOT / ".env.example").read_text(encoding="utf8")
+            values = {
+                "PUID": "1000",
+                "PGID": "1000",
+                "TZ": "Etc/UTC",
+                "VPN_CONFIG_FILE": "/test/wg0.conf",
+            }
+            for name, value in values.items():
+                example = example.replace(f"{name}=\n", f"{name}={value}\n")
+            (root / ".env").write_text(example, encoding="utf8")
+            clean = {
+                k: v
+                for k, v in os.environ.items()
+                if k.upper()
+                in (
+                    "PATH",
+                    "SYSTEMROOT",
+                    "TEMP",
+                    "TMP",
+                    "USERPROFILE",
+                    "HOME",
+                    "LOCALAPPDATA",
+                    "APPDATA",
+                )
+            }
+            cmd = self.command()
+            if cmd[0] != "docker":
+                cmd[0] = shutil.which(cmd[0]) or str(Path(cmd[0]).resolve())
+            for configured in (False, True):
+                flags = ["--profile", "configured"] if configured else []
+                output = subprocess.check_output(
+                    cmd + flags + ["config", "--format", "json"], cwd=root, env=clean
+                )
+                services = json.loads(output)["services"]
+                pins = host.policy("images")
+                if not configured:
+                    pins.pop("recyclarr")
+                self.assertEqual({k: v["image"] for k, v in services.items()}, pins)
+                self.assertEqual(
+                    services["qbittorrent"]["network_mode"], "service:gluetun"
+                )
+                self.assertEqual(
+                    services["gluetun"]["volumes"][0]["source"], "/test/wg0.conf"
+                )
 
     def test_gpu(self):
         p = self.render(True)["plex"]

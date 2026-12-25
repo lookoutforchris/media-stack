@@ -1,6 +1,6 @@
 # Operating the installation
 
-Run commands from the checkout with the same non-root Docker account. The launcher passes pinned images, a stable project name and the device override to Compose. Direct ad hoc Compose invocations omit these settings.
+Run commands from the checkout with the same non-root Docker account. This page covers the optional guided installer. It selects the seven-media project and the device override. For a manual deployment, follow [Compose operations](../README.md#everyday-commands). Both use the image digests in compose.yaml.
 
 ## Day-to-day use
 

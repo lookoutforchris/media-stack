@@ -1,0 +1,160 @@
+sonarr:
+  sonarr:
+    base_url: http://sonarr:8989
+    api_key: !secret sonarr_api_key
+    delete_old_custom_formats: false
+    custom_formats:
+      # AV1
+      - trash_ids: ["15a05bc7c1a36e2b57fd628f8977e2fc"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -10000
+          - name: "Plex - Archive"
+            score: -10000
+      # LQ
+      - trash_ids: ["9c11cd3f07101cdba90a2d81cf0e56b4"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -10000
+          - name: "Plex - Archive"
+            score: -10000
+      # LQ (Release Title)
+      - trash_ids: ["e2315f990da2e2cbfc9fa5b7a6fcfe48"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -10000
+          - name: "Plex - Archive"
+            score: -10000
+      # Bad Dual Groups
+      - trash_ids: ["32b367365729d530ca1c124a0b180c64"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -10000
+          - name: "Plex - Archive"
+            score: -10000
+      # BR-DISK
+      - trash_ids: ["85c61753df5da1fb2aab6f2a47426b09"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -10000
+          - name: "Plex - Archive"
+            score: -10000
+      # x265 (HD)
+      - trash_ids: ["47435ece6b99a0b477caf360e79ba0bb"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 150
+          - name: "Plex - Archive"
+            score: 50
+      # WEB Tier 01
+      - trash_ids: ["e6258996055b9fbab7e9cb2f75819294"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 150
+          - name: "Plex - Archive"
+            score: 100
+      # WEB Tier 02
+      - trash_ids: ["58790d4e2fdcd9733aa7ae68ba2bb503"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 125
+          - name: "Plex - Archive"
+            score: 75
+      # WEB Tier 03
+      - trash_ids: ["d84935abd3f8556dcd51d4f27e22d0a6"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 100
+          - name: "Plex - Archive"
+            score: 50
+      # HD Streaming Boost
+      - trash_ids: ["218e93e5702f44a68ad9e3c6ba87d2f0"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 75
+          - name: "Plex - Archive"
+            score: 50
+      # UHD Streaming Boost
+      - trash_ids: ["43b3cf48cb385cd3eac608ee6bca7f09"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 0
+          - name: "Plex - Archive"
+            score: 50
+      # HDR
+      - trash_ids: ["505d871304820ba7106b693be6fe4a9e"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 0
+          - name: "Plex - Archive"
+            score: 100
+      # DV Boost
+      - trash_ids: ["7c3a61a9c6cb04f52f1544be6d44a026"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 0
+          - name: "Plex - Archive"
+            score: 50
+      # HDR10+ Boost
+      - trash_ids: ["0c4b99df9206d2cfac3c05ab897dd62a"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 0
+          - name: "Plex - Archive"
+            score: 25
+      # DV (w/o HDR fallback)
+      - trash_ids: ["9b27ab6498ec0f31a3353992e19434ca"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: 0
+          - name: "Plex - Archive"
+            score: -10000
+      # TrueHD ATMOS
+      - trash_ids: ["0d7824bb924701997f874e7ff7d4844a"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -500
+          - name: "Plex - Archive"
+            score: 150
+      # TrueHD
+      - trash_ids: ["1808e4b9cee74e064dfae3f1db99dbfe"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -400
+          - name: "Plex - Archive"
+            score: 100
+      # DTS-HD MA
+      - trash_ids: ["c429417a57ea8c41d57e6990a8b0033f"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -300
+          - name: "Plex - Archive"
+            score: 90
+      # PCM
+      - trash_ids: ["30f70576671ca933adbdcfc736a69718"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -250
+          - name: "Plex - Archive"
+            score: 50
+      # FLAC
+      - trash_ids: ["851bd64e04c9374c51102be3dd9ae4cc"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -250
+          - name: "Plex - Archive"
+            score: 50
+      # Remux Tier 01
+      - trash_ids: ["9965a052eb87b0d10313b1cea89eb451"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -200
+          - name: "Plex - Archive"
+            score: 150
+      # Remux Tier 02
+      - trash_ids: ["8a1d0c3d7497e741736761a1da866a2e"]
+        assign_scores_to:
+          - name: "Plex - Current"
+            score: -150
+          - name: "Plex - Archive"
+            score: 100

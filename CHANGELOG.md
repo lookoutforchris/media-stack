@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Standalone Docker Compose setup with pinned images, an example environment and Recyclarr templates for manual setup.
 - Guided fresh-host setup for seven services with pinned candidate images.
 - Four quality profiles, per-manager scoring and local integration setup.
 - Optional hardware acceleration and scheduled downloader recovery.

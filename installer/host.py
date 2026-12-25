@@ -185,7 +185,6 @@ class Host:
             if k in ("PATH", "HOME", "XDG_RUNTIME_DIR", "LANG")
         }
         self.env.update(c)
-        self.env.update({k.upper() + "_IMAGE": v for k, v in policy("images").items()})
         self.cmd = [
             "docker",
             "compose",

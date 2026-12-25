@@ -1,5 +1,7 @@
 # Settings and ownership
 
+This reference covers the optional guided installer. [Manual Compose setup](../README.md) uses the first group of fields in .env.example and leaves application settings to the operator.
+
 Use `./setup.sh init` to write a local .env, or copy .env.example and fill it in. Run `./setup.sh plan` for the host checks without starting services. The guided install uses the same configuration. The checkout location is inferred from setup.sh. Do not move a configured installation.
 
 | Field | Meaning |

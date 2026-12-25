@@ -1,99 +1,97 @@
 # Media Stack
 
-A guided setup for a fresh Linux media server. One Docker Compose project runs Plex, two library managers, an indexer manager, a profile synchronizer and a VPN-connected downloader.
+Run Plex, Radarr, Sonarr, Prowlarr, qBittorrent, Gluetun and Recyclarr on one Linux server. The Compose file pins all seven images. Only qBittorrent shares Gluetun’s VPN connection. Plex uses the host network and reads the library through a read-only mount.
 
-**Development preview.** On Ubuntu 24.04 x86-64, a lab deployment reached seven running services and verified the configured connections. A controlled tunnel interruption blocked the tested downloader requests. A fresh run of the final archive, library imports, Plex playback and reboot recovery still need verification. Use a disposable host with empty storage and your own accounts. Never point this build at an existing installation.
+**Start here for manual setup.** You need Docker Engine with the Compose plugin, Bash and a full-tunnel WireGuard profile. No Python, NAS, VLAN or scheduler is required. For automated application settings and a watchdog, choose the [optional guided installer](docs/guided.md) **before** starting any containers. Use one method per installation.
 
-## What runs where
+## 1. Prepare a fresh server
 
-```text
-                      Prowlarr
-                       /    \
-              Radarr          Sonarr    ← Recyclarr scores both
-                 \            /
-                gluetun on the management bridge
-                         │ shared network namespace
-                    qBittorrent
-                         │
-               /media/Downloads
-                         │ import through Radarr or Sonarr
-               /media/Movies   /media/TV
-                         │
-                  Plex (host network)
-```
+Use a trusted, non-root Docker account on x86-64 Linux. Download the ZIP, extract it and open a terminal in the directory containing `compose.yaml`. Confirm that your storage is mounted and the following checks succeed.
 
-Plex mounts the libraries read-only. The managers and downloader see the same paths. Only Gluetun publishes the downloader UI port. There is no router VLAN requirement, public peer port, automatic image updater or Docker socket mount inside a container.
-
-## Before you start
-
-Use a dedicated non-root account that can operate the local Linux Docker Engine. Docker access gives extensive host privileges. Use only a trusted host and inspect the code before running it. Start with x86-64, Python 3.10 or newer including timezone data, Git, the Docker Compose plugin and a working TUN device. Check the following on the target.
-
-```sh
-python3 --version
+```bash
 docker info
 docker compose version
 test -c /dev/net/tun && echo "TUN available"
 ```
 
-You need a single full-tunnel WireGuard configuration from your VPN provider. Store it outside the checkout and both data roots, readable only by your setup account. The file needs an interface address and private key, one peer, a public key, a reachable endpoint and an IPv4 default route. See [Gluetun custom provider setup](https://github.com/qdm12/gluetun-wiki/blob/main/setup/providers/custom.md). Keep the profile private.
+Start with empty directories. These examples keep settings and media outside the checkout. Keep downloads and libraries on the same filesystem so the managers can hardlink files.
 
-Prepare **empty**, separate directories. Confirm the storage is mounted first. The following example uses your home directory. Supply the absolute paths printed below to the installer. The installer accepts simple paths without spaces or shell expansion.
-
-```sh
-mkdir -m 700 "$HOME/media-state" "$HOME/media-library"
-printf '%s\n' "$HOME/media-state" "$HOME/media-library"
+```bash
+umask 077
+mkdir -m 700 "$HOME/media-state" "$HOME/media-library" "$HOME/media-vpn"
+mkdir -p "$HOME/media-state"/{qbittorrent,radarr,sonarr,prowlarr,recyclarr/configs,plex,transcode}
+mkdir -p "$HOME/media-library"/{Downloads/Incomplete,Movies,TV}
+cp -n .env.example .env
+printf 'STATE_ROOT=%s\nMEDIA_ROOT=%s\nPUID=%s\nPGID=%s\nVPN_CONFIG_FILE=%s\n' \
+  "$HOME/media-state" "$HOME/media-library" "$(id -u)" "$(id -g)" "$HOME/media-vpn/wg0.conf"
 ```
 
-Use a fresh checkout or unpacked archive on the Linux machine. From its root run the following.
+If any directory already exists, check its contents before proceeding.
 
-```sh
-chmod +x setup.sh
-./setup.sh --help
-./setup.sh install
+Save **one** [WireGuard profile](https://github.com/qdm12/gluetun-wiki/blob/main/setup/providers/custom.md) as `$HOME/media-vpn/wg0.conf`. It needs one peer and an IPv4 default route (`0.0.0.0/0`). Keep your keys, real `.env`, app data and downloads out of Git.
+
+```bash
+chmod 600 "$HOME/media-vpn/wg0.conf" .env
 ```
 
-### What to enter
+Edit `.env` and replace the five corresponding lines with the values printed above. Set `TZ` to your time zone, for example `Etc/UTC`. Use absolute paths. The installer-only options do nothing in manual mode.
 
-1. Enter the state directory, library directory, timezone and absolute path to your WireGuard file. For Plex callbacks, enter the host's trusted LAN address reachable from the containers or leave it empty for manual setup. Choose `off` for software transcoding or `dri` for the optional render device.
-2. Leave cleanup on **retain** for initial testing. The optional five-minute policy can remove unimported content even while a manager is offline. It requires confirmation again before applying the setting.
-3. Review the plan before typing `START`. The installer creates local state, tests hardlinks using temporary samples, pulls pinned images and starts the services. Recyclarr waits until the profiles exist.
-4. Complete the account steps below. At the terminal prompt, press Enter to continue or type `later` to pause. Resume with `./setup.sh configure`.
-5. Confirm `CONFIGURE` only on a fresh installation. Run interactively in a terminal so Recyclarr displays the preview tables. If the preview shows only log messages, stop before confirming and rerun `./setup.sh configure` in an interactive terminal. Inspect the Recyclarr preview. Type `SYNC` only when the proposed changes are expected. Enter your permanent qBittorrent credentials when prompted. Keep the terminal session private.
-6. Add your own indexers in Prowlarr after reviewing its sync targets. Select the intended profile when adding a movie or series. Complete Plex onboarding, then follow [acceptance checks](docs/acceptance.md) before enabling automatic recovery.
+## 2. Start six services
 
-### Local account setup
+Keep the server on a trusted network. Review Plex access on the host firewall before startup. The other web interfaces bind to the server’s loopback address. Recyclarr waits until you configure the managers.
 
-Management ports bind to IPv4 loopback. From a separate computer use an SSH tunnel. Replace `operator@server` with your account and server. Adjust the downloader port if you changed it. Keep the tunnel open while using the browser.
-
-```sh
-ssh -N -L 7878:127.0.0.1:7878 -L 8989:127.0.0.1:8989 -L 9696:127.0.0.1:9696 -L 20143:127.0.0.1:20143 -L 32400:127.0.0.1:32400 operator@server
+```bash
+docker compose config --quiet && docker compose pull && docker compose up -d
+docker compose ps
 ```
 
-| Interface | Open in a browser | Owner action |
-|---|---|---|
-| Radarr | [Movies](http://127.0.0.1:7878) | Set up authentication |
-| Sonarr | [TV](http://127.0.0.1:8989) | Set up authentication |
-| Prowlarr | [Indexers](http://127.0.0.1:9696) | Set up authentication. Leave indexers empty until links are configured |
-| qBittorrent | [Downloads](http://127.0.0.1:20143) | Set a permanent password before continuing |
-| Plex | [Server setup](http://127.0.0.1:32400/web) | Claim your server and add the libraries |
+If validation fails, fix the reported setting before starting services. Wait for Gluetun and qBittorrent to show `healthy`. If Gluetun cannot connect, check the WireGuard file and TUN support. Leave qBittorrent attached to Gluetun.
 
-The [LinuxServer qBittorrent image](https://docs.linuxserver.io/images/docker-qbittorrent/) prints a temporary administrator password on the first run. The command below displays sensitive output. Run it only in a private terminal and do not share the log.
+## 3. Open the apps
 
-```sh
-docker logs "$(docker ps -q --filter label=com.docker.compose.project=seven-media --filter label=com.docker.compose.service=qbittorrent)"
+On the server, use the links below. From another computer, run this in a local terminal and leave it open. Substitute your SSH login and adjust any ports you changed.
+
+```bash
+ssh -N -L 7878:127.0.0.1:7878 -L 8989:127.0.0.1:8989 \
+  -L 9696:127.0.0.1:9696 -L 20143:127.0.0.1:20143 \
+  -L 32400:127.0.0.1:32400 operator@server
 ```
 
-Plex uses the host network. Review reachability and firewall rules before starting the stack. Create Movies at `/media/Movies` and TV at `/media/TV`. Enable automatic partial scanning and a daily fallback scan. For transcoding choose `/transcode`. Only enable hardware acceleration if your equipment and account support it.
+| App | First steps |
+| --- | --- |
+| [qBittorrent](http://127.0.0.1:20143) | Set a permanent password. Under Advanced, select `tun0` as the network interface. Use `/media/Downloads` and `/media/Downloads/Incomplete`. |
+| [Radarr](http://127.0.0.1:7878) | Enable authentication. Add `/media/Movies` as the root folder. |
+| [Sonarr](http://127.0.0.1:8989) | Enable authentication. Add `/media/TV` as the root folder. |
+| [Prowlarr](http://127.0.0.1:9696) | Enable authentication. Review the app connections before adding indexers. |
+| [Plex](http://127.0.0.1:32400/web) | Claim your server. Point Movies at `/media/Movies`, TV at `/media/TV` and transcoding at `/transcode`. |
 
-For automated refresh, use `./setup.sh plex` with a trusted, private Plex host. This optional adapter supplies a Plex token to the two managers, which reach the server over HTTP. Use the applications' own Plex sign-in instead if you prefer. Manual notifications must be verified separately. No Plex token belongs in the repository.
+On first launch, look for qBittorrent’s temporary login in a **private terminal**. These logs may contain credentials.
 
-### Verify and maintain
-
-```sh
-./setup.sh status
-./setup.sh check
+```bash
+docker compose logs qbittorrent
 ```
 
-The check reads settings without reapplying them. It cannot prove tunnel isolation or successful playback. Use [the test checklist](docs/acceptance.md) and [operations guide](docs/operations.md). Review [policy and configuration](docs/configuration.md) before changing settings.
+## 4. Connect the apps
 
-Use only content and services you have permission to access. No media, provider accounts, third-party database dumps, private network configuration or preconfigured indexers are included.
+Use service names inside Compose. The browser links above are for people using the web interfaces.
+
+1. Create qBittorrent categories `radarr`, `sonarr` and `prowlarr`. Leave their save paths blank.
+2. In each manager and Prowlarr, add a qBittorrent download client. Use host `gluetun`, port `20143` (or your `QBT_WEB_PORT`), HTTP and your new credentials. Select the matching category. Test and save each connection.
+3. In Radarr and Sonarr, enable completed download handling and hardlinks. Leave automatic completed-download removal off while testing. All three apps use the same `/media` paths.
+4. In Prowlarr, add Radarr and Sonarr under Settings → Apps. Set the Prowlarr URL to `http://prowlarr:9696`. Use `http://radarr:7878` and `http://sonarr:8989` with the respective API keys from Settings → General. Test each link. Choose Full Sync only for indexers you want Prowlarr to manage.
+
+## 5. Add Recyclarr
+
+Follow [the four quality profiles and Recyclarr setup](docs/recyclarr.md). It includes the profile order, secret file, preview and first sync. If you skip this step, the other six services still work.
+
+## Everyday commands
+
+Run commands from the same folder. Choose the command for the action you need. Include the configured profile after setting up Recyclarr.
+
+- Check status with `docker compose --profile configured ps`.
+- Stop the stack with `docker compose --profile configured stop`.
+- Start existing containers with `docker compose --profile configured start`.
+
+For the six-service setup, omit `--profile configured`. Back up the state directory, `.env`, WireGuard profile and libraries privately before changing versions. Review the [settings reference](docs/configuration.md) for the original naming, size and retention policies.
+
+**Validation scope.** The guided setup ran on Ubuntu 24.04 with seven services. The lab verified application links, scoring, hardlinks and a controlled VPN interruption. Media imports, Plex playback and reboot recovery remain unverified. Use only content and services you have permission to access.

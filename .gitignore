@@ -1,11 +1,17 @@
 .venv/
 .env
 .env.*
+*.env
+*.env.*
 !.env.example
 __pycache__/
 *.py[cod]
 .ruff_cache/
 .secrets/
+secrets.yml
+secrets.yaml
+media-state/
+media-library/
 *.conf
 *.pem
 *.key
