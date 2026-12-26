@@ -29,7 +29,11 @@
         "FLAC": -250,
         "Remux Tier 01": -700,
         "Remux Tier 02": -650,
-        "Remux Tier 03": -600
+        "Remux Tier 03": -600,
+        "DD+ ATMOS": 60,
+        "DD+": 50,
+        "DD": 25,
+        "AAC": 10
       }
     },
     "Plex - 4K": {
@@ -45,7 +49,7 @@
         "Bad Dual Groups": -10000,
         "BR-DISK": -10000,
         "x265 (HD)": 0,
-        "x265": 50,
+        "x265": 300,
         "WEB Tier 01": 125,
         "WEB Tier 02": 100,
         "WEB Tier 03": 75,
@@ -60,7 +64,11 @@
         "FLAC": 50,
         "Remux Tier 01": 100,
         "Remux Tier 02": 75,
-        "Remux Tier 03": 50
+        "Remux Tier 03": 50,
+        "DD+ ATMOS": 60,
+        "DD+": 50,
+        "DD": 25,
+        "AAC": 10
       }
     }
   },
@@ -86,7 +94,11 @@
     "FLAC": "a570d4a0e56a2874b64e5bfa55202a1b",
     "Remux Tier 01": "3a3ff47579026e76d6504ebea39390de",
     "Remux Tier 02": "9f98181fe5a3fbeb0cc29340da2a468a",
-    "Remux Tier 03": "8baaf0b3142bf4d94c42a724f034e27a"
+    "Remux Tier 03": "8baaf0b3142bf4d94c42a724f034e27a",
+    "DD+ ATMOS": "1af239278386be2919e1bcee0bde047e",
+    "DD+": "185f1dd7264c4562b9022d963ac37424",
+    "DD": "c2998bd0d90ed5621d8df281e839436e",
+    "AAC": "240770601cc226190c367ef59aba7463"
   },
   "sizes": {
     "SDTV": [

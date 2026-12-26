@@ -90,6 +90,7 @@
     "web_ui_upnp": false,
     "lsd": false,
     "pex": true,
-    "bypass_local_auth": false
+    "bypass_local_auth": false,
+    "bypass_auth_subnet_whitelist_enabled": false
   }
 }

@@ -37,7 +37,7 @@ To disable the timer, run `systemctl --user disable --now seven-media-watchdog.t
 */5 * * * * /opt/media-stack/setup.sh watchdog
 ```
 
-The watchdog checks Docker health, the downloader’s attachment to Gluetun and the IPv4 route inside Gluetun. It uses a local route lookup for 192.0.2.1 and expects the pinned image’s tun0 interface. This sends no packets. A missing route or a failed lookup counts as a failed sample. A matching route alone cannot verify internet access or the VPN exit address. Two consecutive failures trigger recreation of the downloader and VPN pair. It removes the project downloader container, recreates Gluetun from the local pin, waits for health and recreates the downloader. It never removes application volumes. A failed recovery leaves a marker to prevent a restart loop. Inspect the host first, fix the underlying problem, run start if needed, then resume. Pause before manually stopping a container.
+The watchdog checks Docker health, the downloader’s attachment to Gluetun and the IPv4 route inside Gluetun. It uses a local route lookup for 192.0.2.1 and expects the pinned image’s tun0 interface. This sends no packets. A missing route or a failed lookup counts as a failed sample. A matching route alone cannot verify internet access or the VPN exit address. Two consecutive failures trigger recreation of the downloader and VPN pair. It removes the project downloader container, recreates Gluetun from the local pin, waits for health and creates the downloader stopped. Before starting its exact container ID, the guided installer checks that Gluetun is still healthy, its ID has not changed, the downloader shares that ID’s network namespace and the route uses tun0. It repeats the pair checks after startup. This guard applies to guided startup and recovery. Direct Compose commands and Docker restart policies do not run it. It never removes application volumes. A failed recovery leaves a marker to prevent a restart loop. Inspect the host first, fix the underlying problem, run start if needed, then resume. Pause before manually stopping a container.
 
 ## Troubleshooting
 
@@ -49,6 +49,20 @@ The watchdog checks Docker health, the downloader’s attachment to Gluetun and 
 
 ## Backup and upgrades
 
-The image pins describe a candidate build. No automated image updater is installed. Keep encrypted backups of the checkout revision, local .env, protected VPN file and entire application state including .installer. Protect the media root marker and back up media separately. Use stop for a consistent cold backup. Start, check and resume afterwards.
+### Take a consistent backup
+
+1. Schedule downtime. Check for playback and imports first. Record the checkout revision, image pins, paths, numeric owner IDs and enabled profiles. Keep the backup destination outside both data roots.
+2. For guided installs run `./setup.sh stop`. This pauses recovery. For manual installs use `docker compose --profile configured stop`. Verify all project services are stopped with `docker compose --profile configured ps -a`.
+3. Save an encrypted copy of the checkout, local `.env`, external WireGuard file and state directory with permissions and hidden files intact. Include Recyclarr configs and secrets, application databases, downloader resume data and the guided installer’s `.installer` folder. Preserve the matching `.seven-media-root` marker for guided installs. Back up libraries and incomplete downloads separately. An application backup cannot restore missing media.
+4. Exclude disposable transcode contents. Retain the directory and its ownership. Review crash reports separately before excluding them. Keep at least one copy off the server and store the recovery key separately.
+5. Restart the original installation. Guided users run `./setup.sh start`, `./setup.sh check` after configuration, then `./setup.sh resume` when healthy. Manual users run `docker compose --profile configured start` and verify health and the download client connections.
+
+### Test a restore
+
+Decrypt into an empty private directory on an isolated machine. Compare a restored Compose file and one application backup against checksums recorded at backup time. Open the restored backup and check its contents. Check ownership and permissions on secret files without printing values. For a full drill, restore the matching state and library layout with the original pins, keep recovery paused, and isolate external integrations. Confirm library paths, profiles, queue and VPN attachment before reconnecting. Never restore a test over the running installation.
+
+### Review changes before upgrading
+
+These instructions target fresh installs. No automatic image updater is included. Before adopting narrower mounts, check every torrent, category and incomplete path under `/media/Downloads` and verify Plex uses only `/media/Movies` and `/media/TV`. Resolve exceptions first. Check saved download-client credentials before disabling login bypasses. After a planned migration verify the actual container mounts and run the individual download-client tests. Existing containers retain their old mounts until recreated. Existing profile files and completed guided stages require a separate review of the new scores.
 
 For upgrades, rehearse a fresh installation or a restore on an isolated test host. Verify architecture, registry availability, application migrations and policy compatibility before changing a pin. The start command deliberately uses existing containers. It is not an upgrade command. Do not downgrade a migrated database. Roll back the matching image set, code and application state together. In-place upgrades and uninstallation remain manual review items.

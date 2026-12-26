@@ -21,8 +21,9 @@ class PolicyTests(unittest.TestCase):
             d = host.policy(app)
             y = json.loads(apps.render(app, "synthetic"))[app][app]
             self.assertFalse(y["delete_old_custom_formats"])
-            self.assertEqual(len(y["custom_formats"]), 22)
-            self.assertEqual(len(set(d["trash_ids"].values())), 22)
+            expected = 26 if app == "radarr" else 27
+            self.assertEqual(len(y["custom_formats"]), expected)
+            self.assertEqual(len(set(d["trash_ids"].values())), expected)
             for name, profile in d["profiles"].items():
                 self.assertEqual(set(d["trash_ids"]), set(profile["scores"]))
                 for n, k in d["trash_ids"].items():
@@ -33,7 +34,27 @@ class PolicyTests(unittest.TestCase):
                         row["assign_scores_to"],
                     )
                     count += 1
-        self.assertEqual(count, 88)
+        self.assertEqual(count, 106)
+
+    def test_manual_scores_match_guided(self):
+        for app in ("radarr", "sonarr"):
+            text = (host.ROOT / "recyclarr" / (app + ".yml")).read_text()
+            rows = json.loads(apps.render(app, "dummy"))[app][app]["custom_formats"]
+            self.assertIn(f"api_key: !secret {app}_api_key", text)
+            self.assertEqual(text.count("- trash_ids:"), len(rows))
+            for row in rows:
+                lines = [
+                    f'      - trash_ids: ["{row["trash_ids"][0]}"]',
+                    "        assign_scores_to:",
+                ]
+                for entry in row["assign_scores_to"]:
+                    lines.extend(
+                        [
+                            f'          - name: "{entry["name"]}"',
+                            f"            score: {entry['score']}",
+                        ]
+                    )
+                self.assertIn("\n".join(lines) + "\n", text)
 
     def test_archive(self):
         archive = host.policy("sonarr")["profiles"]["Plex - Archive"]
@@ -74,6 +95,8 @@ class PolicyTests(unittest.TestCase):
         settings = host.defaults()
         a = apps.preferences(settings)
         self.assertFalse(a["max_seeding_time_enabled"])
+        self.assertFalse(a["bypass_local_auth"])
+        self.assertFalse(a["bypass_auth_subnet_whitelist_enabled"])
         self.assertNotIn("max_ratio_act", a)
         self.assertEqual(a["current_network_interface"], "tun0")
         b = apps.preferences(dict(settings, CLEANUP_MODE="five-minute"))
@@ -230,7 +253,14 @@ class Recovery(unittest.TestCase):
         self.h = Mock(c=host.defaults(), control=Path(d.name))
         self.h.owned.return_value = True
         self.h.pair_ok.return_value = False
-        self.h.inspect.return_value = {"status": "running"}
+        self.vpn = dict(status="running", health="healthy", id="vpn")
+        self.q = dict(status="created", network="container:vpn", id="downloader")
+        self.h.inspect.side_effect = lambda name: (
+            self.vpn if name == "gluetun" else self.q
+        )
+        self.h.wait.return_value = self.vpn.copy()
+        self.h.tunnel_ok.return_value = True
+        self.h.start_downloader.side_effect = lambda: host.Host.start_downloader(self.h)
 
     def test_two_failures_order_and_verification(self):
         h = self.h
@@ -244,6 +274,40 @@ class Recovery(unittest.TestCase):
         )
         self.assertEqual((h.control / "failures").read_text(), "0")
         self.assertFalse((h.control / "recovery-failed").exists())
+
+        h.compose.assert_called_with(
+            "up", "--no-start", "--no-recreate", "--pull", "never", "qbittorrent"
+        )
+        h.run.assert_called_once_with(["docker", "start", "downloader"])
+        h.tunnel_ok.assert_called_once_with("vpn")
+
+    def test_stale_namespace_leaves_recovery_suspended(self):
+        self.q["network"] = "container:old"
+        main.watchdog(self.h)
+        with self.assertRaises(host.Stop):
+            main.watchdog(self.h)
+        self.h.run.assert_not_called()
+        self.assertTrue((self.h.control / "recovery-failed").exists())
+
+    def test_vpn_changed_while_creating(self):
+        self.vpn["id"] = "replacement"
+        self.q["network"] = "container:replacement"
+        with self.assertRaises(host.Stop):
+            self.h.start_downloader()
+        self.h.run.assert_not_called()
+
+    def test_no_start_without_tunnel(self):
+        self.h.tunnel_ok.return_value = False
+        with self.assertRaises(host.Stop):
+            self.h.start_downloader()
+        self.h.run.assert_not_called()
+
+    def test_healthy_rerun(self):
+        self.q["status"] = "running"
+        self.h.pair_ok.return_value = True
+        self.h.start_downloader()
+        self.h.run.assert_not_called()
+        self.h.pair_ok.assert_called_once()
 
     def test_vpn_failed(self):
         h = self.h

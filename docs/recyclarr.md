@@ -26,6 +26,12 @@ WEB 2160p → Bluray-1080p Remux → WEB 1080p → Bluray-2160p → Bluray-1080p
 
 Recyclarr assigns custom formats and scores to these profiles. It leaves the existing quality order in place. The source policies list qualities in the opposite direction, from lowest to highest preference. See [Radarr](../policy/radarr.json) and [Sonarr](../policy/sonarr.json) for the score tables and optional size limits.
 
+### Playback preferences
+
+The profiles reward Dolby Digital Plus with Atmos (+60), Dolby Digital Plus (+50), Dolby Digital (+25) and AAC (+10). The 4K and Archive profiles give x265 +300 and HDR +500. Current gives x265 (HD) +300. These scores rank matching releases within your quality choices. They cannot guarantee direct playback on a particular client. Check audio, subtitles and HDR on the devices you use before replacing existing files.
+
+This release uses the pinned Recyclarr v8 CLI for preview and sync. [Version 9](https://recyclarr.dev/guide/upgrade-guide/v9.0/) changes the container to a persistent server. Review server credentials, scheduling and CLI invocation together before changing the image. Keep its configuration and keys private.
+
 ## Supply keys privately
 
 Run these commands from the checkout. If you changed `STATE_ROOT`, use that path in the first command. Use a fresh Recyclarr folder. Keep your real secrets file outside the checkout.
@@ -39,7 +45,7 @@ cp -n recyclarr/secrets.yml.example "$state/recyclarr/secrets.yml"
 chmod 600 "$state/recyclarr/secrets.yml"
 ```
 
-Edit the **copied** `secrets.yml` with each manager’s API key from Settings → General. Keep the quotes around each value. The two templates read these values through [Recyclarr secrets](https://recyclarr.dev/reference/configuration/value-substitution/). Each template has 22 custom formats. Deletion of old custom formats is disabled.
+Edit the **copied** `secrets.yml` with each manager’s API key from Settings → General. Keep the quotes around each value. The two templates read these values through [Recyclarr secrets](https://recyclarr.dev/reference/configuration/value-substitution/). The Radarr template has 26 custom formats and Sonarr has 27. Together they assign 106 scores across four profiles. Deletion of old custom formats is disabled.
 
 ## Preview and sync
 

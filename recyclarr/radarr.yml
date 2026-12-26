@@ -52,7 +52,7 @@ radarr:
           - name: "Plex - HD"
             score: 0
           - name: "Plex - 4K"
-            score: 50
+            score: 300
       # WEB Tier 01
       - trash_ids: ["c20f169ef63c5f40c2def54abaf4438e"]
         assign_scores_to:
@@ -158,3 +158,31 @@ radarr:
             score: -600
           - name: "Plex - 4K"
             score: 50
+      # DD+ ATMOS
+      - trash_ids: ["1af239278386be2919e1bcee0bde047e"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 60
+          - name: "Plex - 4K"
+            score: 60
+      # DD+
+      - trash_ids: ["185f1dd7264c4562b9022d963ac37424"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 50
+          - name: "Plex - 4K"
+            score: 50
+      # DD
+      - trash_ids: ["c2998bd0d90ed5621d8df281e839436e"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 25
+          - name: "Plex - 4K"
+            score: 25
+      # AAC
+      - trash_ids: ["240770601cc226190c367ef59aba7463"]
+        assign_scores_to:
+          - name: "Plex - HD"
+            score: 10
+          - name: "Plex - 4K"
+            score: 10

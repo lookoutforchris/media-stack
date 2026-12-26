@@ -92,7 +92,9 @@ services:
       TORRENTING_PORT: "${PEER_PORT:?}"
     volumes:
       - "${STATE_ROOT:?}/qbittorrent:/config"
-      - *media
+      - <<: *media
+        source: "${MEDIA_ROOT:?}/Downloads"
+        target: /media/Downloads
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${QBT_WEB_PORT:?}/"]
       interval: 30s
@@ -111,6 +113,12 @@ services:
       - "${STATE_ROOT:?}/plex:/config"
       - "${STATE_ROOT:?}/transcode:/transcode"
       - <<: *media
+        source: "${MEDIA_ROOT:?}/Movies"
+        target: /media/Movies
+        read_only: true
+      - <<: *media
+        source: "${MEDIA_ROOT:?}/TV"
+        target: /media/TV
         read_only: true
 
 networks:

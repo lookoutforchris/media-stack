@@ -1,6 +1,6 @@
 # Media Stack
 
-Run Plex, Radarr, Sonarr, Prowlarr, qBittorrent, Gluetun and Recyclarr on one Linux server. The Compose file pins all seven images. Only qBittorrent shares Gluetun’s VPN connection. Plex uses the host network and reads the library through a read-only mount.
+Run Plex, Radarr, Sonarr, Prowlarr, qBittorrent, Gluetun and Recyclarr on one Linux server. The Compose file pins all seven images. Only qBittorrent shares Gluetun’s VPN connection. Plex uses the host network and reads only Movies and TV through read-only mounts. qBittorrent can write to Downloads. Radarr and Sonarr share the media root so imports can use hardlinks.
 
 **Start here for manual setup.** You need Docker Engine with the Compose plugin, Bash and a full-tunnel WireGuard profile. No Python, NAS, VLAN or scheduler is required. For automated application settings and a watchdog, choose the [optional guided installer](docs/guided.md) **before** starting any containers. Use one method per installation.
 
@@ -59,7 +59,7 @@ ssh -N -L 7878:127.0.0.1:7878 -L 8989:127.0.0.1:8989 \
 
 | App | First steps |
 | --- | --- |
-| [qBittorrent](http://127.0.0.1:20143) | Set a permanent password. Under Advanced, select `tun0` as the network interface. Use `/media/Downloads` and `/media/Downloads/Incomplete`. |
+| [qBittorrent](http://127.0.0.1:20143) | Set a permanent password. Leave both localhost and subnet authentication bypasses off. Under Advanced, select `tun0` as the network interface. Use `/media/Downloads` and `/media/Downloads/Incomplete`. |
 | [Radarr](http://127.0.0.1:7878) | Enable authentication. Add `/media/Movies` as the root folder. |
 | [Sonarr](http://127.0.0.1:8989) | Enable authentication. Add `/media/TV` as the root folder. |
 | [Prowlarr](http://127.0.0.1:9696) | Enable authentication. Review the app connections before adding indexers. |
@@ -77,7 +77,7 @@ Use service names inside Compose. The browser links above are for people using t
 
 1. Create qBittorrent categories `radarr`, `sonarr` and `prowlarr`. Leave their save paths blank.
 2. In each manager and Prowlarr, add a qBittorrent download client. Use host `gluetun`, port `20143` (or your `QBT_WEB_PORT`), HTTP and your new credentials. Select the matching category. Test and save each connection.
-3. In Radarr and Sonarr, enable completed download handling and hardlinks. Leave automatic completed-download removal off while testing. All three apps use the same `/media` paths.
+3. In Radarr and Sonarr, enable completed download handling and hardlinks. Leave automatic completed-download removal off while testing. All three apps see the same `/media/Downloads` path.
 4. In Prowlarr, add Radarr and Sonarr under Settings → Apps. Set the Prowlarr URL to `http://prowlarr:9696`. Use `http://radarr:7878` and `http://sonarr:8989` with the respective API keys from Settings → General. Test each link. Choose Full Sync only for indexers you want Prowlarr to manage.
 
 ## 5. Add Recyclarr
@@ -92,6 +92,6 @@ Run commands from the same folder. Choose the command for the action you need. I
 - Stop the stack with `docker compose --profile configured stop`.
 - Start existing containers with `docker compose --profile configured start`.
 
-For the six-service setup, omit `--profile configured`. Back up the state directory, `.env`, WireGuard profile and libraries privately before changing versions. Review the [settings reference](docs/configuration.md) for the original naming, size and retention policies.
+For the six-service setup, omit `--profile configured`. Before changing versions, [back up and test a restore](docs/operations.md#backup-and-upgrades). Review the [settings reference](docs/configuration.md) for the original naming, size and retention policies.
 
-**Validation scope.** The guided setup ran on Ubuntu 24.04 with seven services. The lab verified application links, scoring, hardlinks and a controlled VPN interruption. Media imports, Plex playback and reboot recovery remain unverified. Use only content and services you have permission to access.
+**Validation scope.** An earlier revision of the guided setup ran on Ubuntu 24.04 with seven services. The lab verified application links, scoring, hardlinks and a controlled VPN interruption. Recheck the narrower mounts, guarded startup and updated scores on Linux. Media imports, Plex playback and reboot recovery remain unverified. Use only content and services you have permission to access.

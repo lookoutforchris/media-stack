@@ -62,7 +62,7 @@ services:
     def test_base(self):
         s = self.render(False)
         expected = self.expected_bind()
-        media_services = set()
+        mounts = {}
         self.assertEqual(len(s), 7)
         self.assertEqual(s["qbittorrent"]["network_mode"], "service:gluetun")
         self.assertEqual(
@@ -78,13 +78,28 @@ services:
                 self.assertEqual(port["host_ip"], "127.0.0.1")
             for v in c["volumes"]:
                 self.assertNotIn("docker.sock", v["source"])
-                if v["target"] == "/media":
-                    self.assertEqual(v["source"], "/srv/media")
+                if v["target"] == "/media" or v["target"].startswith("/media/"):
+                    self.assertEqual(v["source"], "/srv" + v["target"])
                     self.assertEqual(v["bind"], expected, name)
-                    media_services.add(name)
+                    mounts.setdefault(name, set()).add(v["target"])
                     self.assertEqual(v.get("read_only", False), name == "plex")
-
-        self.assertEqual(media_services, {"radarr", "sonarr", "qbittorrent", "plex"})
+        self.assertEqual(
+            mounts,
+            {
+                "sonarr": {"/media"},
+                "radarr": {"/media"},
+                "qbittorrent": {"/media/Downloads"},
+                "plex": {"/media/Movies", "/media/TV"},
+            },
+        )
+        self.assertEqual(
+            {v["target"] for v in s["plex"]["volumes"]},
+            {"/media/Movies", "/media/TV", "/config", "/transcode"},
+        )
+        self.assertEqual(
+            {v["target"] for v in s["qbittorrent"]["volumes"]},
+            {"/media/Downloads", "/config"},
+        )
         vpn = next(
             v
             for v in s["gluetun"]["volumes"]

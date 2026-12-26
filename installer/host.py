@@ -424,11 +424,14 @@ class Host:
         ):
             return False
 
+        return self.tunnel_ok(vpn["id"])
+
+    def tunnel_ok(self, vpn_id):
         # Docker health can lag tunnel failure. Query the kernel for a route
         # to a documentation address without sending a packet or using DNS.
         try:
             route = self.run(
-                ["docker", "exec", vpn["id"], "ip", "-4", "route", "get", "192.0.2.1"],
+                ["docker", "exec", vpn_id, "ip", "-4", "route", "get", "192.0.2.1"],
                 timeout=8,
             )
         except (Stop, subprocess.TimeoutExpired):
@@ -449,17 +452,31 @@ class Host:
             visible=True,
             timeout=1800,
         )
-        self.wait("gluetun")
-        if not (self.control / "images-ready").exists():
-            self.compose("pull", visible=True, timeout=3600)
-            write_private(self.control / "images-ready", "1")
+        self.start_downloader()
+        if (self.control / "scoring").exists():
+            self.compose("up", "-d", "--no-recreate", "recyclarr", visible=True)
+
+    def start_downloader(self):
+        # Resolve the Compose service dependency without starting the downloader.
+        vpn = self.wait("gluetun")
         self.compose(
-            "up", "-d", "--no-recreate", "qbittorrent", visible=True, timeout=1800
+            "up", "--no-start", "--no-recreate", "--pull", "never", "qbittorrent"
         )
+        q = self.inspect("qbittorrent")
+        current = self.inspect("gluetun")
+        need(
+            current.get("id") == vpn["id"]
+            and current.get("status") == "running"
+            and current.get("health") == "healthy"
+            and q.get("status") in ("created", "exited", "running")
+            and q.get("network") == "container:" + vpn["id"]
+            and self.tunnel_ok(vpn["id"]),
+            "Downloader held. Inspect VPN health, route and network attachment.",
+        )
+        if q["status"] != "running":
+            self.run(["docker", "start", q["id"]])
         self.wait("qbittorrent")
         need(
             self.pair_ok(),
             "Check VPN routing, container health and downloader attachment.",
         )
-        if (self.control / "scoring").exists():
-            self.compose("up", "-d", "--no-recreate", "recyclarr", visible=True)

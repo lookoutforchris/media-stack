@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Limit qBittorrent to Downloads and Plex to read-only Movies and TV. Preserve shared paths for hardlink imports.
+- Check VPN identity, attachment and route before guided downloader startup and recovery. Disable subnet login bypass during guided setup.
+- Update four profiles with audio, codec and HDR preferences. Document private backups, sample restores and upgrade checks.
+
+## Initial public setup
+
 - Standalone Docker Compose setup with pinned images, an example environment and Recyclarr templates for manual setup.
 - Guided fresh-host setup for seven services with pinned candidate images.
 - Four quality profiles, per-manager scoring and local integration setup.
